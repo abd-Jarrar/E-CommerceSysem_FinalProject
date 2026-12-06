@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace E_Commerce.Application.Orders.Queries
+namespace E_Commerce.Application.Orders.Queries.GetOrder
 {
-    internal class GetProductQueryValidator
+    internal class GetOrderQueryValidator
     {
     }
 }
