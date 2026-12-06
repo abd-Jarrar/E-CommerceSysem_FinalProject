@@ -6,7 +6,7 @@ using System.Text;
 
 namespace E_Commerce.Infrastructure.Persistence.Repositories
 {
-    public sealed class UnitOfWork:IUnitOfWork
+    public sealed class UnitOfWork:IUnitOfWork, IAsyncDisposable
     {
         private readonly AppDbContext _context;
         private IDbContextTransaction? _transaction;
@@ -51,14 +51,21 @@ namespace E_Commerce.Infrastructure.Persistence.Repositories
         public async Task RollbackTransactionAsync(CancellationToken ct)
         {
             if (_transaction is null)
-                throw new InvalidOperationException(
-                    "No active transaction.");
+                return;
 
             try
             {
                 await _transaction.RollbackAsync(ct);
             }
             finally
+            {
+                await _transaction.DisposeAsync();
+                _transaction = null;
+            }
+        }
+        public async ValueTask DisposeAsync()
+        {
+            if (_transaction is not null)
             {
                 await _transaction.DisposeAsync();
                 _transaction = null;
