@@ -9,11 +9,20 @@ builder.Services.AddMediatR(options =>
 {
     options.RegisterServicesFromAssembly(typeof(IAssemblyMarker).Assembly);
 });
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = (context) =>
+    {
+        context.ProblemDetails.Instance = $"{context.HttpContext.Request.Method} {context.HttpContext.Request.Path}";
+        context.ProblemDetails.Extensions.Add("requestId", context.HttpContext.TraceIdentifier);
+    };
+});
 builder.Services.AddValidatorsFromAssembly(typeof(IAssemblyMarker).Assembly);
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>),typeof(ValidationBehaviors<,>));
 builder.Services.AddInfrastructure(builder.Configuration);
 var app = builder.Build();
-
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 app.MapGet("/", () => "Hello World!");
 
 app.Run();
