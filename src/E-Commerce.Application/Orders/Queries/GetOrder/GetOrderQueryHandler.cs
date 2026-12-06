@@ -9,7 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace E_Commerce.Application.Orders.Queries
+namespace E_Commerce.Application.Orders.Queries.GetOrder
 {
     public sealed class GetOrderQueryHandler(IOrderRepository orderRepository) : IRequestHandler<GetOrderQuery, Result<OrderDto>>
     {
