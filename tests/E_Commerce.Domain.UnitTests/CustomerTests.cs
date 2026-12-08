@@ -61,7 +61,7 @@ namespace E_Commerce.Tests
             var result = Customer.Create("customer1", "test@gmail.com", false);
             var customer = result.Value;
             //Act
-            customer.Update("customer2", "test@gmail.com");
+            customer.Update("customer2", "test@gmail.com",true);
             //Assert
             Assert.Equal("customer2", customer.Name);
             Assert.True(result.IsSuccess);
@@ -72,7 +72,7 @@ namespace E_Commerce.Tests
             //Arrange
             var customer = Customer.Create("customer1", "test@gmail.com", false).Value;
             //Act
-            var result = customer.Update("", "test@gmail.com");
+            var result = customer.Update("", "test@gmail.com",false);
             //Assert
             Assert.Equal("customer1", customer.Name);
             Assert.True(result.IsError);
@@ -84,7 +84,7 @@ namespace E_Commerce.Tests
             //Arrange
             var customer = Customer.Create("customer1", "test@gmail.com", false).Value;
             //Act
-            var result=customer.Update("       ", "test@gmail.com");
+            var result=customer.Update("       ", "test@gmail.com",true);
             //Assert
             Assert.Equal("customer1", customer.Name);
             Assert.True(result.IsError);
@@ -96,7 +96,7 @@ namespace E_Commerce.Tests
             //Arrange
             var customer = Customer.Create("customer1", "test@gmail.com", false).Value;
             //Act
-            var result=customer.Update(null!, "test@gmail.com");
+            var result=customer.Update(null!, "test@gmail.com",false);
             //Assert
             Assert.Equal("customer1", customer.Name);
             Assert.True(result.IsError);
@@ -110,7 +110,7 @@ namespace E_Commerce.Tests
             //Arrange
             var customer = Customer.Create("customer1", "test@gmail.com", false).Value;
             //Act
-            var result=customer.Update("customer1", "test2@gmail.com");
+            var result=customer.Update("customer1", "test2@gmail.com",false);
             //Assert
             Assert.Equal("test2@gmail.com", customer.Email);
             Assert.True(result.IsSuccess);
@@ -121,7 +121,7 @@ namespace E_Commerce.Tests
             //Arrange
             var customer = Customer.Create("customer1", "test@gmail.com", false).Value;
             //Act
-            var result= customer.Update("customer1", "");
+            var result= customer.Update("customer1", "",false);
             //Assert
             Assert.Equal("test@gmail.com", customer.Email);
             Assert.True(result.IsError);
@@ -133,7 +133,7 @@ namespace E_Commerce.Tests
             //Arrange
             var customer = Customer.Create("customer1", "test@gmail.com", false).Value;
             //Act
-            var result = customer.Update("customer1", "    ");
+            var result = customer.Update("customer1", "    ", false);
             //Assert
             Assert.Equal("test@gmail.com", customer.Email);
             Assert.True(result.IsError);
@@ -145,7 +145,7 @@ namespace E_Commerce.Tests
             //Arrange
             var customer = Customer.Create("customer1", "test@gmail.com", false).Value;
             //Act
-            var result= customer.Update("customer1", null!);
+            var result= customer.Update("customer1", null!,false);
             //Assert
             Assert.Equal("test@gmail.com", customer.Email);
             Assert.True(result.IsError);
@@ -158,7 +158,7 @@ namespace E_Commerce.Tests
             //Arrange
             var customer = Customer.Create("customer1", "test@gmail.com", false).Value;
             //Act
-            var result=customer.Update("customer1", "test@com");
+            var result=customer.Update("customer1", "test@com", false);
             //Assert
             Assert.Equal("test@gmail.com", customer.Email);
             Assert.True(result.IsError);

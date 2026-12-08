@@ -164,7 +164,7 @@ public class ProductTests
         Assert.Equal(ProductErrors.InvalidQuantity, result.TopError);
     }
     [Fact]
-    public void IncreaseStock_InActiveProduct_FailToIncrease()
+    public void IncreaseStock_InActiveProduct_IncreaseSuccesfully()
     {
         //Arrange
         var product = Product.Create("sku", "product1", 1.2m, 10).Value;
@@ -173,9 +173,7 @@ public class ProductTests
         //Act
         var result = product.IncreaseStock(2);
         //Assert
-        Assert.True(result.IsError);
-        Assert.Equal(oldStock , product.AvailableStock);
-        Assert.Equal(ProductErrors.InActive, result.TopError);
+        Assert.Equal(product.AvailableStock, oldStock+2);
 
 
     }
