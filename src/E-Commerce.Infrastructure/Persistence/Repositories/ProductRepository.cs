@@ -58,8 +58,8 @@ namespace E_Commerce.Infrastructure.Persistence.Repositories
                     : products.OrderBy(p => p.Price),
 
                 ProductSortField.Stock => desc
-                    ? products.OrderByDescending(p => p.Quantity)
-                    : products.OrderBy(p => p.Quantity),
+                    ? products.OrderByDescending(p => p.AvailableStock)
+                    : products.OrderBy(p => p.AvailableStock),
 
                 _ => desc
                     ? products.OrderByDescending(p => p.Name)
