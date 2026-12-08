@@ -35,7 +35,7 @@ namespace E_Commerce.Infrastructure.Persistence.Repositories
         {
             var products = db.Products.AsNoTracking().AsQueryable();
 
-            if (query.SearchText is not null)
+            if (!string.IsNullOrWhiteSpace(query.SearchText))
                 products = products.Where(p => p.Name.Contains(query.SearchText));
 
             if (query.MinPrice is not null)
@@ -49,18 +49,31 @@ namespace E_Commerce.Infrastructure.Persistence.Repositories
 
             var totalCount = await products.CountAsync(ct);
 
-            products = query.SortBy == ProductSortField.Price
-                ? products.OrderBy(p => p.Price)
-                : products.OrderBy(p => p.Name);
+            var desc = query.Direction == SortDirection.Descending;
 
-            var items = await products
+            IOrderedQueryable<Product> sorted = query.SortBy switch
+            {
+                ProductSortField.Price => desc
+                    ? products.OrderByDescending(p => p.Price)
+                    : products.OrderBy(p => p.Price),
+
+                ProductSortField.Stock => desc
+                    ? products.OrderByDescending(p => p.Quantity)
+                    : products.OrderBy(p => p.Quantity),
+
+                _ => desc
+                    ? products.OrderByDescending(p => p.Name)
+                    : products.OrderBy(p => p.Name)
+            };
+
+            var items = await sorted
+                .ThenBy(p => p.Id)
                 .Skip((query.Page - 1) * query.PageSize)
                 .Take(query.PageSize)
                 .ToListAsync(ct);
 
             return (items, totalCount);
         }
-
         public async Task<bool> SkuExistsAsync(string sku, CancellationToken ct)
         {
             return await db.Products.AnyAsync(p => p.Sku == sku, ct);
