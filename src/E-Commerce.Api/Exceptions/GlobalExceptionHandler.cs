@@ -12,7 +12,7 @@ namespace E_Commerce.Api.Exceptions
             HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
             ProblemDetails problem;
-
+            
             if (exception is ValidationException validation)
             {
                 var errors = validation.Errors

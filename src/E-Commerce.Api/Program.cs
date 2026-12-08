@@ -1,3 +1,4 @@
+using E_Commerce.Api.Exceptions;
 using E_Commerce.Application;
 using E_Commerce.Application.Behaviors;
 using E_Commerce.Infrastructure.Persistence;
@@ -20,9 +21,11 @@ builder.Services.AddProblemDetails(options =>
 builder.Services.AddValidatorsFromAssembly(typeof(IAssemblyMarker).Assembly);
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>),typeof(ValidationBehaviors<,>));
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddControllers();
 var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.MapGet("/", () => "Hello World!");
-
+app.MapControllers();
 app.Run();
