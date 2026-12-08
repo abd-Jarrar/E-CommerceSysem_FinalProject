@@ -56,13 +56,14 @@ namespace E_Commerce.Domain.Customers
             IsVip = false;
             return Result.Updated;
         }
-        public Result<Updated> Update(string name, string email)
+        public Result<Updated> Update(string name, string email, bool isVip)
         {
             var errors = Validate(name, email);
             if (errors.Count > 0)
                 return errors;
             Name = name.Trim(); 
             Email = email.Trim().ToLowerInvariant();
+            IsVip = isVip;
             return Result.Updated;
         }
     }

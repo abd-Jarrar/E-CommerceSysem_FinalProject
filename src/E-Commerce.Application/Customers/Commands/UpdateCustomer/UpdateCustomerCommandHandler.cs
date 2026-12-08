@@ -38,7 +38,7 @@ namespace E_Commerce.Application.Customers.Commands.UpdateCustomer
                 return CustomerErrors.EmailExists;
             }
 
-            var updated = customer.Update(request.Name, request.Email!);
+            var updated = customer.Update(request.Name, request.Email!,request.IsVip);
             if (updated.IsError)
                 return updated.Errors;
 

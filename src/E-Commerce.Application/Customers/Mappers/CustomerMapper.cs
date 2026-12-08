@@ -13,7 +13,7 @@ namespace E_Commerce.Application.Customers.Mappers
             public CustomerDto ToDto()
             {
                 ArgumentNullException.ThrowIfNull(customer); 
-                return new CustomerDto(customer.Name, customer.Email, customer.IsVip);
+                return new CustomerDto(customer.Id,customer.Name, customer.Email, customer.IsVip);
             }
         }
         extension(IEnumerable<Customer> customers)
