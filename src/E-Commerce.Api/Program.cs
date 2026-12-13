@@ -24,6 +24,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddControllers();
 var app = builder.Build();
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.MapGet("/", () => "Hello World!");
