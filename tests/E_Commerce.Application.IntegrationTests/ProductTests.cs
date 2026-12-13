@@ -1,4 +1,5 @@
 ﻿using E_Commerce.Application.IntegrationTests.Common;
+using E_Commerce.Application.Products.Caching;
 using E_Commerce.Application.Products.Commands.CreateProduct;
 using E_Commerce.Application.Products.Commands.DeleteProduct;
 using E_Commerce.Application.Products.Commands.IncreaseStock;
@@ -8,17 +9,18 @@ using E_Commerce.Application.Products.Queries.SearchProducts;
 using E_Commerce.Domain.Common.Results;
 using E_Commerce.Domain.Products;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace E_Commerce.Application.IntegrationTests
 {
-    public class ProductTests : BaseIntegrationTest
+    public class ProductTests : BaseIntegrationTestWithRedis
     {
         private readonly CancellationToken ct = new CancellationToken();
 
-        public ProductTests(IntegrationTestWebAppFactory factory) : base(factory)
+        public ProductTests(IntegrationTestWebAppFactoryWithRedis factory) : base(factory)
         {
         }
         [Fact]
@@ -225,6 +227,77 @@ namespace E_Commerce.Application.IntegrationTests
             Assert.Equal("newName",result.Value.Name);
             Assert.Equal(2.99m, result.Value.Price);
 
+        }
+
+
+        ///// ───────────── Cache ─────────────
+
+        [Fact]
+        public async Task GetProduct_FirstCall_IsCacheMiss_LoadsFromDbAndFillsCache()
+        {
+            // arrange
+            var tag = Guid.NewGuid().ToString("N")[..8];
+            var created = await Sender.Send(new CreateProductCommand($"product-{tag}", $"sku-{tag}", 10, 20m), ct);
+            Assert.True(created.IsSuccess, created.IsSuccess ? null : created.TopError.Description);
+            var id = created.Value.Id;
+            var key = ProductCacheKeys.ToCacheKey(id);
+            Assert.Null(await DistributedCache.GetAsync(key, ct));   // not cached yet
+
+            // act
+            var result = await Sender.Send(new GetProductQuery(id), ct);
+
+            // assert
+            Assert.True(result.IsSuccess);              
+            Assert.NotNull(await DistributedCache.GetAsync(key, ct)); // now cached
+        }
+
+        [Fact]
+        public async Task GetProduct_SecondCall_IsCacheHit_ReturnsCachedValue()
+        {
+            // arrange
+            var tag = Guid.NewGuid().ToString("N")[..8];
+            var created = await Sender.Send(new CreateProductCommand($"product-{tag}", $"sku-{tag}", 10, 20m), ct);
+            var id = created.Value.Id;
+
+            await Sender.Send(new GetProductQuery(id), ct);   
+
+            
+            await dbContext.Products
+                .Where(p => p.Id == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.AvailableStock, 999), ct);
+
+            // act
+            var result = await Sender.Send(new GetProductQuery(id), ct);   // 2nd call
+
+            
+            Assert.True(result.IsSuccess);
+            Assert.Equal(10, result.Value.Quantity);
+        }
+
+        [Fact]
+        public async Task UpdateProduct_InvalidatesCache_NextGetReturnsNewData()
+        {
+            // arrange
+            var tag = Guid.NewGuid().ToString("N")[..8];
+            var created = await Sender.Send(new CreateProductCommand($"old-{tag}", $"sku-{tag}", 10, 20m), ct);
+            Assert.True(created.IsSuccess, created.IsSuccess ? null : created.TopError.Description);
+            var id = created.Value.Id;
+            var key = ProductCacheKeys.ToCacheKey(id);
+
+            await Sender.Send(new GetProductQuery(id), ct);   
+            Assert.NotNull(await DistributedCache.GetAsync(key, ct));
+
+            // act: update through the app (should clear the cache)
+            var updated = await Sender.Send(new UpdateProductCommand(id, $"new-{tag}", 30m), ct);
+            Assert.True(updated.IsSuccess, updated.IsSuccess ? null : updated.TopError.Description);
+
+            // assert: the entry was removed from Redis
+            Assert.Null(await DistributedCache.GetAsync(key, ct));
+
+            // and the next read returns the new data, not the old cached data
+            var result = await Sender.Send(new GetProductQuery(id), ct);
+            Assert.Equal($"new-{tag}", result.Value.Name);
+            Assert.Equal(30m, result.Value.Price);
         }
 
     }
